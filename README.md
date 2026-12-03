@@ -510,17 +510,27 @@ publicar uma versão com suporte a TS 7.x.
 
 ## Publicação de nova versão (release)
 
-Ainda não há um workflow de release automatizado neste repositório. O
-processo pretendido:
+A publicação é feita pelo workflow
+[`release.yml`](.github/workflows/release.yml), disparado por uma tag
+`v*.*.*`:
 
 ```bash
-npm version <major|minor|patch>
+npm version <major|minor|patch>   # atualiza package.json/package-lock.json e cria a tag
 git push --follow-tags
-npm publish
 ```
 
-com a publicação promovida por CI a partir da tag, incluindo SBOM
-CycloneDX — mesmo padrão do restante do portfólio.
+O workflow valida que a tag bate com a versão do `package.json`, roda os
+testes (unitários e de integração contra o simulador), gera o build e o
+SBOM CycloneDX e publica o mesmo tarball no
+[registro npm](https://www.npmjs.com/package/hubsaude-cliente-ts) — com
+atestação de proveniência — e na GitHub Release. Versões de
+pré-lançamento (ex.: `0.2.0-rc.1`) são publicadas na dist-tag `next`.
+
+A autenticação no npm usa
+[Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC),
+sem token guardado em secret: no npmjs.com, o pacote precisa ter o
+repositório `sesgo-ti/hubsaude-cliente-ts` e o workflow `release.yml`
+cadastrados como Trusted Publisher.
 
 ## Referências
 

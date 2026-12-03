@@ -123,8 +123,13 @@ jobs:
       # Publica antes da GitHub Release porque uma versão no npm é
       # imutável: se a release do GitHub falhar depois, ela pode ser
       # criada à mão; o inverso exigiria apagar a release para repetir.
+      # Versões de pré-lançamento (com hífen, ex.: 0.2.0-rc.1) vão para a
+      # dist-tag `next`, para não virarem `latest`.
       - name: Publicar no npm
-        run: npm publish "./$TARBALL" --provenance --access public
+        run: |
+          tag=latest
+          case "${GITHUB_REF_NAME#v}" in *-*) tag=next ;; esac
+          npm publish "./$TARBALL" --provenance --access public --tag "$tag"
 
       - name: Publicar GitHub Release
         env:

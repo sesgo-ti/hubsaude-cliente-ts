@@ -13,9 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Node 24 (e não o piso de `engines`) porque o Trusted Publishing
+      # exige npm >= 11.5.1, que o Node 22 não traz. O `dist/` gerado não
+      # depende da versão do Node do build (o alvo é o `target` do
+      # tsconfig); a compatibilidade com 22/24/26 é garantida pela matriz
+      # do ci.yml.
       - uses: actions/setup-node@v7
         with:
-          node-version: "22.x"
+          node-version: "24.x"
           cache: npm
 
       # Os testes de PKCS#11 rodam contra um HSM em software real

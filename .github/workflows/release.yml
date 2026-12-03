@@ -6,6 +6,9 @@ on:
 
 permissions:
   contents: write
+  # Necessário para o Trusted Publishing (OIDC) do npm e para a
+  # atestação de proveniência do pacote publicado.
+  id-token: write
 
 jobs:
   release:

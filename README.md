@@ -22,10 +22,8 @@ do HubSaúde.
 npm install hubsaude-cliente-ts
 ```
 
-`0.1.1` é uma versão de desenvolvimento — a série `0.x` é provisória (ver
-seção abaixo) e o pacote ainda não foi publicado no registro npm público.
-Até a primeira publicação, instale a partir de um tarball gerado por
-`npm pack` neste repositório, ou aponte para o Git diretamente.
+Requer Node.js 22 ou superior. A série `0.x` é provisória (ver seção
+abaixo).
 
 ## Política da API pública
 

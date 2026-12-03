@@ -4,28 +4,28 @@ on:
   push:
     tags: ["v*.*.*"]
 
+# Mínimo por padrão; cada job eleva só o que precisa (id-token para o
+# npm, contents: write para a GitHub Release). Assim o código de
+# terceiros que roda no job `release` (npm ci, testes, CLI hubsaude) não
+# tem acesso a nenhuma credencial de publicação.
 permissions:
-  contents: write
-  # Necessário para o Trusted Publishing (OIDC) do npm e para a
-  # atestação de proveniência do pacote publicado.
-  id-token: write
+  contents: read
 
+# Ordem dos jobs: release (portões + artefatos) -> npm -> github-release.
+# A publicação no npm é irreversível (uma versão nunca pode ser
+# reenviada), a GitHub Release não. Por isso o npm vem logo depois dos
+# portões e antes da GitHub Release: se o envio falhar, nada foi
+# publicado e o workflow pode ser reexecutado com a mesma tag.
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      # Node 24 (e não o piso de `engines`) porque o Trusted Publishing
-      # exige npm >= 11.5.1, que o Node 22 não traz. O `dist/` gerado não
-      # depende da versão do Node do build (o alvo é o `target` do
-      # tsconfig); a compatibilidade com 22/24/26 é garantida pela matriz
-      # do ci.yml.
       - uses: actions/setup-node@v7
         with:
-          node-version: "24.x"
+          node-version: "22.x"
           cache: npm
-          registry-url: "https://registry.npmjs.org"
 
       # Os testes de PKCS#11 rodam contra um HSM em software real
       # (SoftHSM2), não mockado — mesmo setup do ci.yml.
@@ -44,16 +44,31 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       # O npm não tem um mecanismo de injetar a versão no build a partir
-      # da tag — a versão publicada é sempre a que já está commitada em
-      # package.json. A tag só existe pra disparar a release; ela precisa
-      # bater com o que já foi commitado (via `npm version`, que atualiza
-      # package.json/package-lock.json e cria a tag junto).
-      - name: Validar tag contra a versão do package.json
+      # da tag: a versão publicada é sempre a que já está commitada em
+      # package.json. A tag só dispara a release e precisa bater com o que
+      # já foi commitado (via `npm version`), junto com o CHANGELOG e o
+      # badge do README, que são atualizados à mão e por isso saem de
+      # sincronia em silêncio.
+      - name: Validar tag contra package.json, CHANGELOG e README
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
+          # Só versão final MAJOR.MINOR.PATCH, sem pré-release: mesma
+          # política do gate anti-SNAPSHOT do Java e do cliente Python.
+          if ! [[ "$TAG_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag ($GITHUB_REF_NAME) não é uma versão final MAJOR.MINOR.PATCH." >&2
+            exit 1
+          fi
           PKG_VERSION="$(node -p "require('./package.json').version")"
           if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
-            echo "Tag ($GITHUB_REF_NAME) não bate com a versão do package.json ($PKG_VERSION)" >&2
+            echo "::error::Tag ($GITHUB_REF_NAME) não bate com a versão do package.json ($PKG_VERSION)" >&2
+            exit 1
+          fi
+          if ! grep -q "^## \[${TAG_VERSION}\] - " CHANGELOG.md; then
+            echo "::error::CHANGELOG.md não tem a seção da versão $TAG_VERSION (formato: '## [$TAG_VERSION] - AAAA-MM-DD')." >&2
+            exit 1
+          fi
+          if ! grep -q "Version-${TAG_VERSION}-" README.md; then
+            echo "::error::O badge de versão do README.md não está em $TAG_VERSION." >&2
             exit 1
           fi
 
@@ -109,34 +124,75 @@ jobs:
         run: npm run build
 
       # O mesmo tarball vai para o npm e para a GitHub Release.
+      # `--ignore-scripts` porque o build acabou de rodar: o `prepack`
+      # existe para o `npm publish` manual.
       - name: Empacotar
-        run: |
-          tarball="$(npm pack --ignore-scripts | tail -n 1)"
-          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
+        run: npm pack --ignore-scripts --pack-destination pacote
 
       - name: Gerar SBOM
         run: npm run sbom
 
-      # Autenticação via Trusted Publishing (OIDC), sem token salvo em
-      # secret: o pacote no npmjs.com precisa ter este repositório e este
-      # workflow (release.yml) cadastrados como Trusted Publisher.
-      # Publica antes da GitHub Release porque uma versão no npm é
-      # imutável: se a release do GitHub falhar depois, ela pode ser
-      # criada à mão; o inverso exigiria apagar a release para repetir.
-      # Versões de pré-lançamento (com hífen, ex.: 0.2.0-rc.1) vão para a
-      # dist-tag `next`, para não virarem `latest`.
-      - name: Publicar no npm
-        run: |
-          tag=latest
-          case "${GITHUB_REF_NAME#v}" in *-*) tag=next ;; esac
-          npm publish "./$TARBALL" --provenance --access public --tag "$tag"
+      # Separados de propósito: só o tarball vai para o npm; o SBOM vai
+      # apenas para a GitHub Release.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacote
+          path: pacote/
+          if-no-files-found: error
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: sbom.json
+          if-no-files-found: error
+
+  # Trusted Publishing (OIDC): sem token guardado em secret. Exige, no
+  # npmjs.com, um trusted publisher cadastrado para este repositório, o
+  # workflow "release.yml" e o environment "npm"; os três precisam bater
+  # exatamente, senão o envio é recusado. A proveniência é gerada
+  # automaticamente quando a publicação é feita por Trusted Publishing.
+  npm:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/hubsaude-cliente-ts
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pacote
+          path: pacote/
+
+      # Node 24 porque o Trusted Publishing exige npm >= 11.5.1, que o
+      # Node 22 não traz. Sem cache e sem `registry-url`: este job não
+      # instala dependências, e o registry vem do `publishConfig`.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.x"
+
+      - name: Publicar no npm
+        run: npm publish ./pacote/*.tgz
+
+  github-release:
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artefatos/
+
+      # Sem checkout: GH_REPO dá ao gh o contexto do repositório.
       - name: Publicar GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "./$TARBALL" \
-            sbom.json \
+            artefatos/pacote/*.tgz \
+            artefatos/sbom/sbom.json \
             --generate-notes \
             --verify-tag

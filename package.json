@@ -48,6 +48,14 @@
   ],
   "license": "Apache-2.0",
   "author": "Estado de Goiás (SES-GO) e Universidade Federal de Goiás (UFG)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sesgo-ti/hubsaude-cliente-ts.git"
+  },
+  "homepage": "https://github.com/sesgo-ti/hubsaude-cliente-ts#readme",
+  "bugs": {
+    "url": "https://github.com/sesgo-ti/hubsaude-cliente-ts/issues"
+  },
   "devDependencies": {
     "@babel/core": "^8.0.7",
     "@babel/eslint-parser": "^8.0.6",

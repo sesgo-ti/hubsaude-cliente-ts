@@ -56,6 +56,10 @@
   "bugs": {
     "url": "https://github.com/sesgo-ti/hubsaude-cliente-ts/issues"
   },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "devDependencies": {
     "@babel/core": "^8.0.7",
     "@babel/eslint-parser": "^8.0.6",

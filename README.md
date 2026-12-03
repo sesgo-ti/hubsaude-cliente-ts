@@ -514,23 +514,28 @@ A publicação é feita pelo workflow
 [`release.yml`](.github/workflows/release.yml), disparado por uma tag
 `v*.*.*`:
 
+Antes de criar a tag, atualize a seção da versão no `CHANGELOG.md`
+(`## [X.Y.Z] - AAAA-MM-DD`) e o badge de versão deste README; o workflow
+recusa a tag se algum deles não bater com o `package.json`.
+
 ```bash
 npm version <major|minor|patch>   # atualiza package.json/package-lock.json e cria a tag
 git push --follow-tags
 ```
 
-O workflow valida que a tag bate com a versão do `package.json`, roda os
-testes (unitários e de integração contra o simulador), gera o build e o
-SBOM CycloneDX e publica o mesmo tarball no
-[registro npm](https://www.npmjs.com/package/hubsaude-cliente-ts) — com
-atestação de proveniência — e na GitHub Release. Versões de
-pré-lançamento (ex.: `0.2.0-rc.1`) são publicadas na dist-tag `next`.
+O workflow aceita só versões finais (`MAJOR.MINOR.PATCH`, sem
+pré-lançamento), roda os testes (unitários e de integração contra o
+simulador), gera o build e o SBOM CycloneDX e publica o mesmo tarball no
+[registro npm](https://www.npmjs.com/package/hubsaude-cliente-ts), com
+atestação de proveniência, e na GitHub Release.
 
 A autenticação no npm usa
 [Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC),
 sem token guardado em secret: no npmjs.com, o pacote precisa ter o
-repositório `sesgo-ti/hubsaude-cliente-ts` e o workflow `release.yml`
-cadastrados como Trusted Publisher.
+repositório `sesgo-ti/hubsaude-cliente-ts`, o workflow `release.yml` e o
+environment `npm` cadastrados como Trusted Publisher. Só o job de
+publicação recebe a permissão de OIDC, e ele roda no environment `npm`
+do GitHub, que exige aprovação manual.
 
 ## Referências
 

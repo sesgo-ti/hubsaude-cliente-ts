@@ -1,7 +1,8 @@
 # hubsaude-cliente-ts
 
 [![Version](https://img.shields.io/badge/Version-0.1.1-yellow)](CHANGELOG.md)
-[![Node.js 22.18+](https://img.shields.io/badge/Node.js-22.18%2B-339933)](https://nodejs.org/)
+[![npm](https://img.shields.io/npm/v/hubsaude-cliente-ts)](https://www.npmjs.com/package/hubsaude-cliente-ts)
+[![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178C6)](https://www.typescriptlang.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -21,10 +22,8 @@ do HubSaúde.
 npm install hubsaude-cliente-ts
 ```
 
-`0.1.1` é uma versão de desenvolvimento — a série `0.x` é provisória (ver
-seção abaixo) e o pacote ainda não foi publicado no registro npm público.
-Até a primeira publicação, instale a partir de um tarball gerado por
-`npm pack` neste repositório, ou aponte para o Git diretamente.
+Requer Node.js 22 ou superior. A série `0.x` é provisória (ver seção
+abaixo).
 
 ## Política da API pública
 
@@ -511,17 +510,39 @@ publicar uma versão com suporte a TS 7.x.
 
 ## Publicação de nova versão (release)
 
-Ainda não há um workflow de release automatizado neste repositório. O
-processo pretendido:
+A publicação é feita pelo workflow
+[`release.yml`](.github/workflows/release.yml), disparado por uma tag
+`v*.*.*`:
+
+O `npm version` recusa rodar com arquivos modificados, por isso a versão
+é alterada sem criar a tag, e a tag vem depois do commit que também
+atualiza o `CHANGELOG.md` (`## [X.Y.Z] - AAAA-MM-DD`) e o badge de versão
+deste README. O workflow recusa a tag se algum deles não bater com o
+`package.json`.
 
 ```bash
-npm version <major|minor|patch>
+npm version <major|minor|patch> --no-git-tag-version
+# atualizar CHANGELOG.md e o badge de versão do README
+git commit -am "chore(release): vX.Y.Z"
+git tag -a vX.Y.Z -m "vX.Y.Z"
 git push --follow-tags
-npm publish
 ```
 
-com a publicação promovida por CI a partir da tag, incluindo SBOM
-CycloneDX — mesmo padrão do restante do portfólio.
+O workflow aceita só versões finais (`MAJOR.MINOR.PATCH`, sem
+pré-lançamento), roda as mesmas verificações do CI (tipos, lint,
+formatação, dependências entre módulos e testes com cobertura), a
+auditoria das dependências de runtime e os testes de integração contra o
+simulador, gera o build e o SBOM CycloneDX e publica o mesmo tarball no
+[registro npm](https://www.npmjs.com/package/hubsaude-cliente-ts), com
+atestação de proveniência, e na GitHub Release.
+
+A autenticação no npm usa
+[Trusted Publishing](https://docs.npmjs.com/trusted-publishers) (OIDC),
+sem token guardado em secret: no npmjs.com, o pacote precisa ter o
+repositório `sesgo-ti/hubsaude-cliente-ts`, o workflow `release.yml` e o
+environment `npm` cadastrados como Trusted Publisher. Só o job de
+publicação recebe a permissão de OIDC, e ele roda no environment `npm`
+do GitHub, que exige aprovação manual.
 
 ## Referências
 

@@ -13,12 +13,20 @@
   },
   "files": [
     "dist",
+    "src",
     "LICENSE",
     "NOTICE"
   ],
   "sideEffects": false,
   "engines": {
-    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+    "node": ">=22"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^22.18.0 || ^24.11.0 || >=26.0.0",
+      "onFail": "warn"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -34,7 +42,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "depcruise": "depcruise \"src/**/*.ts\" --config .dependency-cruiser.mjs",
-    "sbom": "cyclonedx-npm --ignore-npm-errors --output-file sbom.json"
+    "sbom": "cyclonedx-npm --ignore-npm-errors --output-file sbom.json",
+    "prepack": "npm run build"
   },
   "keywords": [
     "hubsaude",
@@ -48,6 +57,18 @@
   ],
   "license": "Apache-2.0",
   "author": "Estado de Goiás (SES-GO) e Universidade Federal de Goiás (UFG)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sesgo-ti/hubsaude-cliente-ts.git"
+  },
+  "homepage": "https://github.com/sesgo-ti/hubsaude-cliente-ts#readme",
+  "bugs": {
+    "url": "https://github.com/sesgo-ti/hubsaude-cliente-ts/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "devDependencies": {
     "@babel/core": "^8.0.7",
     "@babel/eslint-parser": "^8.0.6",

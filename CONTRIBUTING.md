@@ -70,12 +70,14 @@ licença do projeto, conforme o texto integral do DCO. Commits sem
 
 ## Padrões técnicos
 
-- **Node.js 22.18+, 24.11+ ou 26+** (Node 23.x e 25.x — versões
-  "Current" sem suporte de longo prazo — não são suportadas) — ver
-  `engines.node` do `package.json` para o intervalo exato; o piso não é
-  um número redondo porque ferramentas de dev usadas no lint
-  (`@babel/eslint-parser`) e na checagem de arquitetura
+- **Node.js 22.18+, 24.11+ ou 26+ para desenvolver** (Node 23.x e
+  25.x — versões "Current" sem suporte de longo prazo — não são
+  suportadas) — ver `devEngines` do `package.json` para o intervalo
+  exato; o piso não é um número redondo porque ferramentas de dev usadas
+  no lint (`@babel/eslint-parser`) e na checagem de arquitetura
   (`dependency-cruiser`) já exigem essas versões mínimas específicas.
+  Para quem **consome** o pacote, o requisito é o de `engines.node`
+  (`>=22`), que não herda essas restrições das ferramentas de dev.
   Build e testes via **npm**.
 - **TypeScript** como linguagem de implementação; a API pública é
   consumível também a partir de JavaScript puro (ver `exports` do

@@ -34,7 +34,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "depcruise": "depcruise \"src/**/*.ts\" --config .dependency-cruiser.mjs",
-    "sbom": "cyclonedx-npm --ignore-npm-errors --output-file sbom.json"
+    "sbom": "cyclonedx-npm --ignore-npm-errors --output-file sbom.json",
+    "prepack": "npm run build"
   },
   "keywords": [
     "hubsaude",

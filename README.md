@@ -514,18 +514,25 @@ A publicação é feita pelo workflow
 [`release.yml`](.github/workflows/release.yml), disparado por uma tag
 `v*.*.*`:
 
-Antes de criar a tag, atualize a seção da versão no `CHANGELOG.md`
-(`## [X.Y.Z] - AAAA-MM-DD`) e o badge de versão deste README; o workflow
-recusa a tag se algum deles não bater com o `package.json`.
+O `npm version` recusa rodar com arquivos modificados, por isso a versão
+é alterada sem criar a tag, e a tag vem depois do commit que também
+atualiza o `CHANGELOG.md` (`## [X.Y.Z] - AAAA-MM-DD`) e o badge de versão
+deste README. O workflow recusa a tag se algum deles não bater com o
+`package.json`.
 
 ```bash
-npm version <major|minor|patch>   # atualiza package.json/package-lock.json e cria a tag
+npm version <major|minor|patch> --no-git-tag-version
+# atualizar CHANGELOG.md e o badge de versão do README
+git commit -am "chore(release): vX.Y.Z"
+git tag -a vX.Y.Z -m "vX.Y.Z"
 git push --follow-tags
 ```
 
 O workflow aceita só versões finais (`MAJOR.MINOR.PATCH`, sem
-pré-lançamento), roda os testes (unitários e de integração contra o
-simulador), gera o build e o SBOM CycloneDX e publica o mesmo tarball no
+pré-lançamento), roda as mesmas verificações do CI (tipos, lint,
+formatação, dependências entre módulos e testes com cobertura), a
+auditoria das dependências de runtime e os testes de integração contra o
+simulador, gera o build e o SBOM CycloneDX e publica o mesmo tarball no
 [registro npm](https://www.npmjs.com/package/hubsaude-cliente-ts), com
 atestação de proveniência, e na GitHub Release.
 

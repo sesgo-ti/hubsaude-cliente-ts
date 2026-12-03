@@ -27,22 +27,6 @@ jobs:
           node-version: "22.x"
           cache: npm
 
-      # Os testes de PKCS#11 rodam contra um HSM em software real
-      # (SoftHSM2), não mockado — mesmo setup do ci.yml.
-      - name: Instalar SoftHSM2
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y softhsm2
-          lib="$(dpkg -L libsofthsm2 | grep -m1 'libsofthsm2\.so$')"
-          test -n "$lib" || { echo "libsofthsm2.so não encontrado" >&2; exit 1; }
-          echo "SOFTHSM_LIB=$lib" >> "$GITHUB_ENV"
-
-      # Mesmo motivo do ci.yml: typescript-eslint 8.x ainda recusa
-      # carregar contra typescript@7.x, o que deixa `npm ci` sem flag
-      # adicional em ERESOLVE.
-      - name: Instalar dependências
-        run: npm ci --legacy-peer-deps
-
       # O npm não tem um mecanismo de injetar a versão no build a partir
       # da tag: a versão publicada é sempre a que já está commitada em
       # package.json. A tag só dispara a release e precisa bater com o que
@@ -72,8 +56,43 @@ jobs:
             exit 1
           fi
 
-      - name: Testes
-        run: npm test
+      # Os testes de PKCS#11 rodam contra um HSM em software real
+      # (SoftHSM2), não mockado — mesmo setup do ci.yml.
+      - name: Instalar SoftHSM2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y softhsm2
+          lib="$(dpkg -L libsofthsm2 | grep -m1 'libsofthsm2\.so$')"
+          test -n "$lib" || { echo "libsofthsm2.so não encontrado" >&2; exit 1; }
+          echo "SOFTHSM_LIB=$lib" >> "$GITHUB_ENV"
+
+      # Mesmo motivo do ci.yml: typescript-eslint 8.x ainda recusa
+      # carregar contra typescript@7.x, o que deixa `npm ci` sem flag
+      # adicional em ERESOLVE.
+      - name: Instalar dependências
+        run: npm ci --legacy-peer-deps
+
+      # Mesmas verificações do ci.yml: a tag pode apontar para um commit
+      # que não passou pelo CI.
+      - name: Checagem de tipos
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatação
+        run: npm run format:check
+
+      - name: Regras de dependência entre módulos
+        run: npm run depcruise
+
+      - name: Testes com cobertura
+        run: npm run test:coverage
+
+      # Só as dependências de runtime: são as que vão para quem instala o
+      # pacote.
+      - name: Auditoria de dependências
+        run: npm audit --omit=dev
 
       # Versão pinada de propósito (não "latest"): torna a instalação
       # determinística entre releases e evita que uma versão nova do CLI
@@ -127,7 +146,9 @@ jobs:
       # `--ignore-scripts` porque o build acabou de rodar: o `prepack`
       # existe para o `npm publish` manual.
       - name: Empacotar
-        run: npm pack --ignore-scripts --pack-destination pacote
+        run: |
+          mkdir -p pacote
+          npm pack --ignore-scripts --pack-destination pacote
 
       - name: Gerar SBOM
         run: npm run sbom

@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: "24.x"
           cache: npm
+          registry-url: "https://registry.npmjs.org"
 
       # Os testes de PKCS#11 rodam contra um HSM em software real
       # (SoftHSM2), não mockado — mesmo setup do ci.yml.
@@ -107,24 +108,30 @@ jobs:
       - name: Build
         run: npm run build
 
+      # O mesmo tarball vai para o npm e para a GitHub Release.
       - name: Empacotar
-        run: npm pack
+        run: |
+          tarball="$(npm pack --ignore-scripts | tail -n 1)"
+          echo "TARBALL=$tarball" >> "$GITHUB_ENV"
 
       - name: Gerar SBOM
         run: npm run sbom
+
+      # Autenticação via Trusted Publishing (OIDC), sem token salvo em
+      # secret: o pacote no npmjs.com precisa ter este repositório e este
+      # workflow (release.yml) cadastrados como Trusted Publisher.
+      # Publica antes da GitHub Release porque uma versão no npm é
+      # imutável: se a release do GitHub falhar depois, ela pode ser
+      # criada à mão; o inverso exigiria apagar a release para repetir.
+      - name: Publicar no npm
+        run: npm publish "./$TARBALL" --provenance --access public
 
       - name: Publicar GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            ./*.tgz \
+            "./$TARBALL" \
             sbom.json \
             --generate-notes \
             --verify-tag
-
-      # TODO: publicar no registro npm, quando a conta/token existirem.
-      # - name: Publicar no npm
-      #   env:
-      #     NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      #   run: npm publish --provenance --access public

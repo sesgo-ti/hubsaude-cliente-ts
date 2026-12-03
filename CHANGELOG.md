@@ -7,6 +7,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Alterado
+
+- Pacote passa a ser publicado no registro npm público, com atestação
+  de proveniência, pelo workflow de release.
+- `engines.node` relaxado para `>=22`: o intervalo anterior
+  (`^22.18.0 || ^24.11.0 || >=26.0.0`) vinha de ferramentas de
+  desenvolvimento, não do código publicado. O requisito das ferramentas
+  de dev passa a ficar em `devEngines`.
+- Pacote publicado passa a incluir `src/`, para que os source maps de
+  `dist/` apontem para arquivos existentes.
+
 ## [0.1.1] - 2026-10-17
 
 ### Corrigido

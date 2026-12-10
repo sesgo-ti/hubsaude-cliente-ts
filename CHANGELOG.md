@@ -17,6 +17,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   de dev passa a ficar em `devEngines`.
 - Pacote publicado passa a incluir `src/`, para que os source maps de
   `dist/` apontem para arquivos existentes.
+- `exports` passa a ter a condição `default`, para que projetos
+  CommonJS consigam usar `require()` no Node 22.12 ou superior.
 
 ## [0.1.1] - 2026-10-17
 

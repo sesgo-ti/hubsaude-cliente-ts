@@ -25,6 +25,10 @@ npm install hubsaude-cliente-ts
 Requer Node.js 22 ou superior. A série `0.x` é provisória (ver seção
 abaixo).
 
+O pacote é distribuído apenas em ESM (`import`). Projetos CommonJS podem
+usar `require("hubsaude-cliente-ts")` a partir do Node.js 22.12; em
+versões 22 anteriores, use `await import("hubsaude-cliente-ts")`.
+
 ## Política da API pública
 
 Enquanto a biblioteca estiver na série `0.x`, sua API é provisória:

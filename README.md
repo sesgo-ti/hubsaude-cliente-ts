@@ -1,6 +1,6 @@
 # hubsaude-cliente-ts
 
-[![Version](https://img.shields.io/badge/Version-0.1.1-yellow)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.1.2-yellow)](CHANGELOG.md)
 [![npm](https://img.shields.io/npm/v/hubsaude-cliente-ts)](https://www.npmjs.com/package/hubsaude-cliente-ts)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178C6)](https://www.typescriptlang.org/)

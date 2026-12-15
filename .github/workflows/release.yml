@@ -11,7 +11,8 @@ on:
 permissions:
   contents: read
 
-# Ordem dos jobs: release (portões + artefatos) -> npm -> github-release.
+# Ordem dos jobs: release (portões e artefatos), depois npm, depois
+# github-release.
 # A publicação no npm é irreversível (uma versão nunca pode ser
 # reenviada), a GitHub Release não. Por isso o npm vem logo depois dos
 # portões e antes da GitHub Release: se o envio falhar, nada foi

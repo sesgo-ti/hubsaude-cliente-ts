@@ -71,8 +71,8 @@ licença do projeto, conforme o texto integral do DCO. Commits sem
 ## Padrões técnicos
 
 - **Node.js 22.18+, 24.11+ ou 26+ para desenvolver** (Node 23.x e
-  25.x — versões "Current" sem suporte de longo prazo — não são
-  suportadas) — ver `devEngines` do `package.json` para o intervalo
+  25.x, versões "Current" sem suporte de longo prazo, não são
+  suportadas). Veja `devEngines` do `package.json` para o intervalo
   exato; o piso não é um número redondo porque ferramentas de dev usadas
   no lint (`@babel/eslint-parser`) e na checagem de arquitetura
   (`dependency-cruiser`) já exigem essas versões mínimas específicas.

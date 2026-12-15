@@ -527,7 +527,7 @@ deste README. O workflow recusa a tag se algum deles não bater com o
 ```bash
 npm version <major|minor|patch> --no-git-tag-version
 # atualizar CHANGELOG.md e o badge de versão do README
-git commit -am "chore(release): vX.Y.Z"
+git commit -s -am "chore(release): vX.Y.Z"
 git tag -a vX.Y.Z -m "vX.Y.Z"
 git push --follow-tags
 ```

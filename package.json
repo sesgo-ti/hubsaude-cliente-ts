@@ -74,7 +74,7 @@
     "@babel/core": "^8.0.9",
     "@babel/eslint-parser": "^8.1.5",
     "@babel/preset-typescript": "^8.0.7",
-    "@cyclonedx/cyclonedx-npm": "^6.0.1",
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@eslint/js": "^10.0.1",
     "@stryker-mutator/core": "^10.0.0",
     "@stryker-mutator/vitest-runner": "^10.1.1",
